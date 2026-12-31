@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Local runtime data & secrets (never commit)
+tienda.db
+tienda.db-*
+admin_password.txt
+config.json
+cloudflared.exe
+
+# Uploaded product photos (user-generated content)
+static/fotos/*
+!static/fotos/.gitkeep

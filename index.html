@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda Santa Clara</title>
+  <style>
+    :root {
+      --verde: #1f5c43;
+      --verde-claro: #2f7d5c;
+      --terracota: #c86233;
+      --crema: #fbf7ef;
+      --tinta: #22302a;
+      --sutil: #6d7a72;
+      --borde: #e9e2d5;
+      --sombra: 0 8px 24px rgba(31, 92, 67, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--crema);
+      color: var(--tinta);
+      line-height: 1.5;
+    }
+
+    .hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #164a36 0%, #287254 60%, #3a8b66 100%);
+      color: #fff; padding: 30px 20px 56px;
+    }
+    .hero::before, .hero::after {
+      content: ""; position: absolute; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08); pointer-events: none;
+    }
+    .hero::before { width: 260px; height: 260px; top: -140px; right: -60px; }
+    .hero::after { width: 160px; height: 160px; bottom: -100px; left: -40px; }
+
+    .hero-inner {
+      position: relative; max-width: 860px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap;
+    }
+    .marca { display: flex; align-items: center; gap: 14px; }
+    .logo {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; flex: none;
+    }
+    .hero h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .hero p { margin: 2px 0 0; font-size: 0.92rem; color: rgba(255, 255, 255, 0.82); }
+
+    .btn-menu {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); color: #fff;
+      font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+      transition: background 0.18s, transform 0.18s;
+    }
+    .btn-menu:hover { background: rgba(255, 255, 255, 0.26); transform: translateY(-1px); }
+
+    main { max-width: 860px; margin: -32px auto 0; padding: 0 18px 30px; position: relative; }
+
+    section {
+      background: #fff; border: 1px solid var(--borde); border-radius: 18px;
+      box-shadow: var(--sombra); padding: 22px; margin-bottom: 20px;
+    }
+    .encabezado {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    h2 { margin: 0; font-size: 1.18rem; display: flex; align-items: center; gap: 9px; }
+    h2::before {
+      content: ""; width: 4px; height: 20px; border-radius: 4px;
+      background: var(--terracota); flex: none;
+    }
+    .contador {
+      font-size: 0.8rem; color: var(--sutil); background: var(--crema);
+      border: 1px solid var(--borde); padding: 3px 10px; border-radius: 999px;
+    }
+
+    /* Productos */
+    .productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .tarjeta-producto {
+      border: 1px solid var(--borde); border-radius: 15px; overflow: hidden;
+      background: #fff; display: flex; flex-direction: column;
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .tarjeta-producto.agotado { opacity: 0.72; }
+    .tarjeta-producto:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(31, 92, 67, 0.12); }
+    .foto-producto {
+      height: 155px; background: linear-gradient(135deg, #e8f0e9, #f5e9d6);
+      display: grid; place-items: center; color: #8aa394; overflow: hidden;
+    }
+    .foto-producto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cuerpo-producto { padding: 14px 15px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .cuerpo-producto .nombre { font-weight: 700; font-size: 0.98rem; }
+    .descripcion {
+      margin: 0; font-size: 0.84rem; color: var(--sutil);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; min-height: 2.5em;
+    }
+    .pie-producto { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .precio {
+      background: #fdf0e6; color: var(--terracota);
+      font-weight: 700; font-size: 0.88rem; padding: 4px 11px;
+      border-radius: 999px; white-space: nowrap;
+    }
+    .stock { font-size: 0.75rem; color: var(--sutil); }
+    .stock.cero { color: #a3441e; font-weight: 700; }
+    .vacio { color: var(--sutil); font-size: 0.92rem; margin: 0; }
+
+    /* Formularios */
+    .campo { margin-bottom: 16px; }
+    label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 7px; color: var(--verde); }
+    select, textarea, input {
+      width: 100%; padding: 11px 13px; font: inherit; color: var(--tinta);
+      background: #fcfbf8; border: 1px solid var(--borde); border-radius: 11px;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    select:focus, textarea:focus, input:focus {
+      outline: none; border-color: var(--verde-claro);
+      box-shadow: 0 0 0 3px rgba(47, 125, 92, 0.14);
+    }
+    textarea { min-height: 84px; resize: vertical; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 20px; font: inherit; font-weight: 600;
+      border: 0; border-radius: 11px; cursor: pointer;
+      transition: background 0.18s, transform 0.18s;
+    }
+    .btn-principal { background: var(--verde); color: #fff; box-shadow: 0 4px 12px rgba(31, 92, 67, 0.22); }
+    .btn-principal:hover { background: #174936; transform: translateY(-1px); }
+    .btn-principal:disabled { opacity: 0.6; cursor: wait; transform: none; }
+    .btn-whatsapp { background: #25a55a; color: #fff; text-decoration: none; font-size: 0.9rem; padding: 9px 15px; }
+    .btn-whatsapp:hover { background: #1c8a49; }
+    .btn-suave {
+      background: var(--crema); color: var(--verde); border: 1px solid var(--borde);
+      padding: 7px 12px; font-size: 0.84rem; border-radius: 9px;
+    }
+    .btn-suave:hover { background: #f2ebdd; }
+    .btn-peligro { color: #a3441e; }
+
+    .nota { margin: 12px 0 0; font-size: 0.83rem; color: var(--sutil); }
+    .aviso-config { font-size: 0.82rem; color: var(--terracota); margin: 8px 0 0; }
+    .estado { margin: 14px 0 0; font-size: 0.9rem; border-radius: 10px; padding: 0; }
+    .estado:not(:empty) { padding: 11px 14px; }
+    .estado.ok { background: #e8f5ee; color: #1b6142; }
+    .estado.error { background: #fdf0ea; color: #a3441e; }
+    .acciones-pedido { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .acciones-pedido a { font-weight: 700; color: inherit; }
+
+    /* Mapa */
+    .mapa-marco { padding: 8px; border: 1px solid var(--borde); border-radius: 14px; background: #f3efe6; }
+    .mapa { width: 100%; height: 320px; border: 0; border-radius: 10px; display: block; }
+    .mapa-enlace { display: inline-block; margin-top: 10px; font-size: 0.85rem; color: var(--verde); font-weight: 600; text-decoration: none; }
+    .mapa-enlace:hover { text-decoration: underline; }
+
+    footer { text-align: center; color: var(--sutil); font-size: 0.82rem; padding: 0 16px 32px; }
+    .enlace-dueno { background: none; border: 0; color: var(--sutil); font: inherit; text-decoration: underline; cursor: pointer; padding: 6px; }
+    .enlace-dueno:hover { color: var(--verde); }
+    .oculto { display: none !important; }
+
+    /* Ventanas modal */
+    dialog {
+      border: 0; border-radius: 20px; padding: 0;
+      width: min(580px, calc(100% - 28px)); max-height: 88vh; overflow: auto;
+      box-shadow: 0 24px 60px rgba(15, 45, 32, 0.28); color: var(--tinta);
+    }
+    dialog::backdrop { background: rgba(16, 42, 31, 0.5); backdrop-filter: blur(3px); }
+    .modal-cabecera {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 22px; background: var(--verde); color: #fff;
+    }
+    .modal-cabecera h2 { color: #fff; font-size: 1.1rem; }
+    .modal-cabecera h2::before { background: #f4c78e; }
+    .cerrar {
+      background: rgba(255, 255, 255, 0.16); border: 0; color: #fff;
+      width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; cursor: pointer;
+    }
+    .cerrar:hover { background: rgba(255, 255, 255, 0.3); }
+    .modal-cuerpo { padding: 20px 22px 24px; }
+    .modal-cuerpo h3 { margin: 0 0 12px; font-size: 0.98rem; color: var(--verde); }
+    .bloque { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--borde); }
+    .bloque:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+    .fila { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+    .fila .campo { flex: 1; min-width: 140px; margin-bottom: 0; }
+    .fila .campo.pequeno { max-width: 140px; }
+
+    .foto-y-archivo { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+    .foto-preview {
+      width: 88px; height: 88px; border-radius: 12px; flex: none;
+      border: 1px dashed #c9d3cb; background: var(--crema);
+      display: grid; place-items: center; overflow: hidden;
+      color: var(--sutil); font-size: 0.76rem; text-align: center;
+    }
+    .foto-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .foto-y-archivo input[type="file"] { font-size: 0.84rem; padding: 8px; }
+    .btn-quitar { margin-top: 6px; }
+
+    .lista-admin, .lista-pedidos { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .lista-admin li, .lista-pedidos li {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; background: var(--crema);
+      border: 1px solid var(--borde); border-radius: 10px; font-size: 0.89rem;
+    }
+    .lista-admin .acciones, .lista-pedidos .acciones { display: flex; gap: 6px; flex-wrap: wrap; flex: none; }
+    .lista-pedidos li { display: block; }
+    .lista-pedidos .fila-pedido { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .lista-pedidos .direccion { color: var(--verde); font-size: 0.85rem; margin-top: 4px; }
+    .lista-pedidos .fecha { color: var(--sutil); font-size: 0.78rem; margin-top: 4px; }
+    .lista-pedidos select { width: auto; padding: 5px 8px; font-size: 0.82rem; border-radius: 8px; }
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: #eee7d8; color: #6b5b34;
+    }
+    .badge.pendiente { background: #fff1df; color: #a15b16; }
+    .badge.preparando { background: #e6f0fb; color: #255b8c; }
+    .badge.entregado { background: #e5f5ec; color: #1b6142; }
+    .badge.cancelado { background: #f8e6e2; color: #a3441e; }
+    .ayuda { font-size: 0.8rem; color: var(--sutil); margin: 8px 0 0; }
+    .estado-menu { font-size: 0.85rem; color: var(--verde); margin: 10px 0 0; min-height: 1.2em; }
+    .error-texto { color: #a3441e; font-size: 0.88rem; margin: 8px 0 0; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; font-size: 0.86rem; font-weight: 600; color: var(--verde); }
+    details .campo { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="marca">
+        <div class="logo" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Tienda Santa Clara</h1>
+          <p>Productos y precios · Entrega en Santa Clara, Cuba</p>
+        </div>
+      </div>
+      <button type="button" class="btn-menu oculto" id="btnMenu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+        Menú
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="encabezado">
+        <h2>Productos</h2>
+        <span class="contador" id="contador"></span>
+      </div>
+      <div class="productos" id="listaProductos"></div>
+    </section>
+
+    <section>
+      <div class="encabezado">
+        <h2>Haz tu pedido</h2>
+      </div>
+      <form id="formPedido" novalidate>
+        <div class="campo">
+          <label for="productoPedido">Producto</label>
+          <select id="productoPedido" required></select>
+        </div>
+        <div class="campo">
+          <label for="direccion">Tu dirección de entrega</label>
+          <textarea id="direccion" placeholder="Calle, número, barrio, referencias..." required></textarea>
+        </div>
+        <div class="fila" style="margin-bottom:16px;">
+          <div class="campo">
+            <label for="telefono">Tu teléfono / WhatsApp</label>
+            <input type="tel" id="telefono" placeholder="Ej. 51234567" required>
+          </div>
+          <div class="campo">
+            <label for="nota">Nota (opcional)</label>
+            <input type="text" id="nota" placeholder="Ej. Llamar al llegar" maxlength="500">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-principal" id="btnEnviar">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path>
+          </svg>
+          Enviar pedido
+        </button>
+        <p class="nota">Sin tarjeta · Pago en efectivo al recibir</p>
+        <p class="aviso-config oculto" id="avisoConfig">Los avisos automáticos aún no están configurados; tu pedido quedará registrado igualmente.</p>
+        <div class="estado" id="estado" role="status" aria-live="polite"></div>
+        <div class="acciones-pedido" id="accionesPedido"></div>
+      </form>
+    </section>
+
+    <section>
+      <div class="encabezado">
+        <h2>Mapa de Santa Clara</h2>
+      </div>
+      <div class="mapa-marco">
+        <iframe
+          class="mapa"
+          title="Mapa de Santa Clara, Cuba"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=-80.00%2C22.36%2C-79.90%2C22.44&amp;layer=mapnik&amp;marker=22.4010%2C-79.9525"
+          loading="lazy"></iframe>
+      </div>
+      <a class="mapa-enlace" href="https://www.openstreetmap.org/?mlat=22.4010&amp;mlon=-79.9525#map=14/22.4010/-79.9525" target="_blank" rel="noopener">Abrir mapa más grande ↗</a>
+    </section>
+  </main>
+
+  <footer>
+    Tienda Santa Clara · Hecha sin tarjeta de pago<br>
+    <button type="button" class="enlace-dueno" id="btnAcceso">🔒 Acceso del dueño</button>
+    <button type="button" class="enlace-dueno oculto" id="btnSalir">Cerrar sesión del dueño</button>
+  </footer>
+
+  <!-- Acceso privado -->
+  <dialog id="loginDialog" aria-label="Acceso del dueño">
+    <div class="modal-cabecera">
+      <h2>Acceso del dueño</h2>
+      <button type="button" class="cerrar" id="btnCerrarLogin" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <form id="formLogin">
+        <div class="campo">
+          <label for="clave">Contraseña del menú</label>
+          <input type="password" id="clave" placeholder="Escríbela aquí" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-principal">Entrar</button>
+        <p class="error-texto" id="errorLogin"></p>
+      </form>
+      <p class="ayuda">La contraseña se genera la primera vez que arrancas <code>python app.py</code> y se guarda como hash en <code>admin_password.txt</code>. Puedes cambiarla desde el menú.</p>
+    </div>
+  </dialog>
+
+  <!-- Menú privado del dueño -->
+  <dialog id="menuDialog" aria-label="Menú del dueño">
+    <div class="modal-cabecera">
+      <h2>Menú del dueño</h2>
+      <button type="button" class="cerrar" id="btnCerrarMenu" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-cuerpo">
+      <div class="bloque">
+        <h3 id="tituloFormulario">Añadir producto</h3>
+        <form id="formProducto">
+          <div class="foto-y-archivo">
+            <div class="foto-preview" id="previewFoto">Sin foto</div>
+            <div>
+              <label for="nuevaFoto" style="margin-bottom:4px;">Foto del producto (opcional)</label>
+              <input type="file" id="nuevaFoto" accept="image/*">
+              <div><button type="button" class="btn btn-suave btn-quitar oculto" id="btnQuitarFoto">Quitar foto</button></div>
+            </div>
+          </div>
+          <div class="fila" style="margin-bottom:14px;">
+            <div class="campo">
+              <label for="nuevoNombre">Producto</label>
+              <input type="text" id="nuevoNombre" placeholder="Ej. Café molido 250 g" maxlength="100" required>
+            </div>
+            <div class="campo pequeño">
+              <label for="nuevoPrecio">Precio (CUP)</label>
+              <input type="number" id="nuevoPrecio" placeholder="0" min="0" step="0.01" required>
+            </div>
+            <div class="campo pequeño">
+              <label for="nuevoStock">Stock</label>
+              <input type="number" id="nuevoStock" placeholder="Ilimitado" min="0" step="1">
+            </div>
+          </div>
+          <div class="campo">
+            <label for="nuevaDescripcion">Descripción (opcional)</label>
+            <textarea id="nuevaDescripcion" placeholder="Detalles del producto..." maxlength="500"></textarea>
+          </div>
+          <button type="submit" class="btn btn-principal" id="btnGuardarProducto">+ Añadir producto</button>
+          <button type="button" class="btn btn-suave oculto" id="btnCancelarEdicion">Cancelar edición</button>
+        </form>
+        <p class="ayuda">Stock vacío = sin límite · 0 = agotado · N = unidades disponibles (se descuenta 1 por pedido).</p>
+        <p class="estado-menu" id="estadoMenu"></p>
+      </div>
+
+      <div class="bloque">
+        <h3>Productos guardados</h3>
+        <ul class="lista-admin" id="listaAdmin"></ul>
+      </div>
+
+      <div class="bloque">
+        <h3>Contacto y avisos</h3>
+        <div class="fila" style="margin-bottom:12px;">
+          <div class="campo">
+            <label for="campoCorreo">Correo del dueño</label>
+            <input type="email" id="campoCorreo" placeholder="tucorreo@ejemplo.com">
+          </div>
+          <div class="campo">
+            <label for="campoWhatsapp">WhatsApp del dueño</label>
+            <input type="tel" id="campoWhatsapp" placeholder="Ej. 5351234567">
+          </div>
+        </div>
+        <details>
+          <summary>Configurar envío por SMTP (recomendado, alternativa a FormSubmit)</summary>
+          <div class="fila">
+            <div class="campo">
+              <label for="smtpServidor">Servidor SMTP</label>
+              <input type="text" id="smtpServidor" placeholder="smtp.gmail.com">
+            </div>
+            <div class="campo pequeño">
+              <label for="smtpPuerto">Puerto</label>
+              <input type="number" id="smtpPuerto" placeholder="587" min="1" max="65535">
+            </div>
+          </div>
+          <div class="fila">
+            <div class="campo">
+              <label for="smtpUsuario">Usuario</label>
+              <input type="text" id="smtpUsuario" placeholder="tucorreo@gmail.com">
+            </div>
+            <div class="campo">
+              <label for="smtpClave">Contraseña de aplicación</label>
+              <input type="password" id="smtpClave" placeholder="••••••••">
+            </div>
+          </div>
+          <div class="campo">
+            <label for="smtpDesde">Mostrar como remitente (opcional)</label>
+            <input type="text" id="smtpDesde" placeholder="Tienda Santa Clara <tucorreo@gmail.com>">
+          </div>
+        </details>
+        <button type="button" class="btn btn-suave" id="btnGuardarContacto" style="margin-top:12px;">Guardar contacto</button>
+        <p class="ayuda">El pedido se intenta enviar por SMTP; si no está configurado o falla, se usa FormSubmit (la primera vez debes confirmar el correo de activación). También aparece un botón de WhatsApp para avisar al dueño y todos los pedidos quedan guardados abajo.</p>
+      </div>
+
+      <div class="bloque">
+        <div class="encabezado" style="margin-bottom:12px;">
+          <h3 style="margin:0;">Pedidos recibidos</h3>
+          <button type="button" class="btn btn-suave" id="btnActualizarPedidos">Actualizar</button>
+        </div>
+        <ul class="lista-pedidos" id="listaPedidos"></ul>
+      </div>
+
+      <div class="bloque">
+        <h3>Cambiar contraseña del menú</h3>
+        <div class="fila">
+          <div class="campo">
+            <label for="claveActual">Contraseña actual</label>
+            <input type="password" id="claveActual" autocomplete="current-password">
+          </div>
+          <div class="campo">
+            <label for="claveNueva">Nueva contraseña</label>
+            <input type="password" id="claveNueva" autocomplete="new-password">
+          </div>
+          <button type="button" class="btn btn-suave" id="btnCambiarClave">Cambiar</button>
+        </div>
+        <p class="estado-menu" id="estadoClave"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    let productos = [];
+    let configPublica = { email_configurado: false, whatsapp: '' };
+    let administrador = false;
+    let editandoId = null;
+    let fotoDataUrl = '';
+
+    const formatoPrecio = new Intl.NumberFormat('es-CU', { maximumFractionDigits: 2 });
+    const precioTexto = p => formatoPrecio.format(Number(p)) + ' CUP';
+    const waLink = (numero, texto) => 'https://wa.me/' + String(numero).replace(/\D/g, '') + '?text=' + encodeURIComponent(texto);
+
+    async function api(url, opciones = {}) {
+      const resp = await fetch(url, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        ...opciones
+      });
+      const datos = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(datos.error || 'Error de conexión');
+      return datos;
+    }
+
+    function renderizar() {
+      const lista = document.getElementById('listaProductos');
+      const selector = document.getElementById('productoPedido');
+      const admin = document.getElementById('listaAdmin');
+      const seleccion = selector.value;
+
+      lista.replaceChildren();
+      selector.replaceChildren();
+      admin.replaceChildren();
+
+      document.getElementById('contador').textContent =
+        productos.length + (productos.length === 1 ? ' producto' : ' productos');
+
+      if (productos.length === 0) {
+        const vacio = document.createElement('p');
+        vacio.className = 'vacio';
+        vacio.textContent = 'Todavía no hay productos. El dueño puede añadirlos desde su menú.';
+        lista.appendChild(vacio);
+      }
+
+      productos.forEach(p => {
+        const agotado = p.stock !== null && p.stock !== undefined && p.stock <= 0;
+        const tarjeta = document.createElement('article');
+        tarjeta.className = 'tarjeta-producto' + (agotado ? ' agotado' : '');
+
+        const foto = document.createElement('div');
+        foto.className = 'foto-producto';
+        if (p.foto) {
+          const img = document.createElement('img');
+          img.src = p.foto;
+          img.alt = p.nombre;
+          img.loading = 'lazy';
+          foto.appendChild(img);
+        } else {
+          foto.innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>';
+        }
+
+        const cuerpo = document.createElement('div');
+        cuerpo.className = 'cuerpo-producto';
+        const nombre = document.createElement('div');
+        nombre.className = 'nombre';
+        nombre.textContent = p.nombre;
+        const descripcion = document.createElement('p');
+        descripcion.className = 'descripcion';
+        descripcion.textContent = p.descripcion || 'Sin descripción';
+        const pie = document.createElement('div');
+        pie.className = 'pie-producto';
+        const precio = document.createElement('span');
+        precio.className = 'precio';
+        precio.textContent = precioTexto(p.precio);
+        const stock = document.createElement('span');
+        stock.className = 'stock' + (agotado ? ' cero' : '');
+        stock.textContent = agotado ? 'Agotado' : (p.stock === null || p.stock === undefined ? '' : 'Quedan ' + p.stock);
+        pie.append(precio, stock);
+        cuerpo.append(nombre, descripcion, pie);
+        tarjeta.append(foto, cuerpo);
+        lista.appendChild(tarjeta);
+
+        const opcion = document.createElement('option');
+        opcion.value = String(p.id);
+        opcion.disabled = agotado;
+        opcion.textContent = p.nombre + ' — ' + precioTexto(p.precio) + (agotado ? ' (Agotado)' : '');
+        selector.appendChild(opcion);
+
+        const fila = document.createElement('li');
+        const texto = document.createElement('span');
+        texto.textContent = p.nombre + ' · ' + precioTexto(p.precio) +
+          (p.stock === null || p.stock === undefined ? '' : ' · Stock: ' + (agotado ? '0 (agotado)' : p.stock)) +
+          (p.descripcion ? ' — ' + p.descripcion : '');
+        const acciones = document.createElement('div');
+        acciones.className = 'acciones';
+        const editar = document.createElement('button');
+        editar.type = 'button';
+        editar.className = 'btn btn-suave';
+        editar.textContent = 'Editar';
+        editar.addEventListener('click', () => empezarEdicion(p));
+        const borrar = document.createElement('button');
+        borrar.type = 'button';
+        borrar.className = 'btn btn-suave btn-peligro';
+        borrar.textContent = 'Eliminar';
+        borrar.addEventListener('click', () => eliminarProducto(p));
+        acciones.append(editar, borrar);
+        fila.append(texto, acciones);
+        admin.appendChild(fila);
+      });
+
+      if (seleccion && productos.some(p => String(p.id) === seleccion)) selector.value = seleccion;
+    }
+
+    async function cargarProductos() {
+      productos = (await api('/api/productos')).productos;
+      renderizar();
+    }
+
+    // ---------- Acceso del dueño ----------
+    const loginDialog = document.getElementById('loginDialog');
+    const menuDialog = document.getElementById('menuDialog');
+
+    document.getElementById('btnAcceso').addEventListener('click', () => {
+      document.getElementById('errorLogin').textContent = '';
+      loginDialog.showModal();
+    });
+    document.getElementById('btnCerrarLogin').addEventListener('click', () => loginDialog.close());
+
+    document.getElementById('formLogin').addEventListener('submit', async e => {
+      e.preventDefault();
+      try {
+        await api('/api/login', {
+          method: 'POST',
+          body: JSON.stringify({ password: document.getElementById('clave').value })
+        });
+        const [conf, ses] = await Promise.all([api('/api/config'), api('/api/sesion')]);
+        if (ses.autenticado) activarAdministrador(conf);
+        loginDialog.close();
+        e.target.reset();
+      } catch (err) {
+        document.getElementById('errorLogin').textContent = err.message;
+      }
+    });
+
+    function activarAdministrador(conf) {
+      administrador = true;
+      document.getElementById('btnAcceso').classList.add('oculto');
+      document.getElementById('btnSalir').classList.remove('oculto');
+      document.getElementById('btnMenu').classList.remove('oculto');
+      rellenarContacto(conf);
+      cargarPedidos();
+    }
+
+    function desactivarAdministrador() {
+      administrador = false;
+      document.getElementById('btnAcceso').classList.remove('oculto');
+      document.getElementById('btnSalir').classList.add('oculto');
+      document.getElementById('btnMenu').classList.add('oculto');
+      menuDialog.close();
+      reiniciarFormulario();
+    }
+
+    function rellenarContacto(conf) {
+      document.getElementById('campoCorreo').value = conf.email || '';
+      document.getElementById('campoWhatsapp').value = conf.whatsapp || '';
+      const smtp = conf.smtp || {};
+      document.getElementById('smtpServidor').value = smtp.servidor || '';
+      document.getElementById('smtpPuerto').value = smtp.puerto || '';
+      document.getElementById('smtpUsuario').value = smtp.usuario || '';
+      document.getElementById('smtpClave').value = smtp.clave || '';
+      document.getElementById('smtpDesde').value = smtp.desde || '';
+    }
+
+    document.getElementById('btnSalir').addEventListener('click', async () => {
+      await api('/api/logout', { method: 'POST', body: '{}' });
+      desactivarAdministrador();
+    });
+
+    document.getElementById('btnMenu').addEventListener('click', () => {
+      document.getElementById('estadoMenu').textContent = '';
+      menuDialog.showModal();
+    });
+    document.getElementById('btnCerrarMenu').addEventListener('click', () => menuDialog.close());
+    menuDialog.addEventListener('click', e => { if (e.target === menuDialog) menuDialog.close(); });
+    loginDialog.addEventListener('click', e => { if (e.target === loginDialog) loginDialog.close(); });
+
+    // ---------- Fotos ----------
+    function mostrarPreview(url) {
+      const caja = document.getElementById('previewFoto');
+      caja.replaceChildren();
+      if (url) {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = 'Vista previa';
+        caja.appendChild(img);
+        document.getElementById('btnQuitarFoto').classList.remove('oculto');
+      } else {
+        caja.textContent = 'Sin foto';
+        document.getElementById('btnQuitarFoto').classList.add('oculto');
+      }
+    }
+
+    function procesarFoto(archivo) {
+      return new Promise((resolve, reject) => {
+        const lector = new FileReader();
+        lector.onerror = () => reject(new Error('No se pudo leer la imagen'));
+        lector.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Imagen no válida'));
+          img.onload = () => {
+            const max = 900;
+            let w = img.width, h = img.height;
+            if (w > max || h > max) {
+              const escala = Math.min(max / w, max / h);
+              w = Math.round(w * escala);
+              h = Math.round(h * escala);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.src = lector.result;
+        };
+        lector.readAsDataURL(archivo);
+      });
+    }
+
+    document.getElementById('nuevaFoto').addEventListener('change', async e => {
+      try {
+        const archivo = e.target.files[0];
+        if (!archivo) return;
+        fotoDataUrl = await procesarFoto(archivo);
+        mostrarPreview(fotoDataUrl);
+      } catch (err) {
+        document.getElementById('estadoMenu').textContent = err.message;
+      }
+    });
+
+    document.getElementById('btnQuitarFoto').addEventListener('click', () => {
+      fotoDataUrl = '';
+      document.getElementById('nuevaFoto').value = '';
+      mostrarPreview('');
+    });
+
+    // ---------- Gestionar productos ----------
+    function reiniciarFormulario() {
+      editandoId = null;
+      fotoDataUrl = '';
+      document.getElementById('formProducto').reset();
+      document.getElementById('tituloFormulario').textContent = 'Añadir producto';
+      document.getElementById('btnGuardarProducto').textContent = '+ Añadir producto';
+      document.getElementById('btnCancelarEdicion').classList.add('oculto');
+      mostrarPreview('');
+    }
+
+    function empezarEdicion(p) {
+      editandoId = p.id;
+      fotoDataUrl = p.foto || '';
+      document.getElementById('nuevoNombre').value = p.nombre;
+      document.getElementById('nuevoPrecio').value = p.precio;
+      document.getElementById('nuevoStock').value = p.stock === null || p.stock === undefined ? '' : p.stock;
+      document.getElementById('nuevaDescripcion').value = p.descripcion || '';
+      document.getElementById('nuevaFoto').value = '';
+      document.getElementById('tituloFormulario').textContent = 'Editar producto';
+      document.getElementById('btnGuardarProducto').textContent = 'Guardar cambios';
+      document.getElementById('btnCancelarEdicion').classList.remove('oculto');
+      mostrarPreview(fotoDataUrl);
+      document.getElementById('nuevoNombre').focus();
+    }
+
+    document.getElementById('btnCancelarEdicion').addEventListener('click', reiniciarFormulario);
+
+    document.getElementById('formProducto').addEventListener('submit', async e => {
+      e.preventDefault();
+      const stockValor = document.getElementById('nuevoStock').value.trim();
+      const payload = {
+        nombre: document.getElementById('nuevoNombre').value.trim(),
+        precio: Number(document.getElementById('nuevoPrecio').value),
+        stock: stockValor === '' ? null : Number(stockValor),
+        descripcion: document.getElementById('nuevaDescripcion').value.trim(),
+        foto: fotoDataUrl
+      };
+      try {
+        if (editandoId) {
+          await api('/api/productos/' + editandoId, { method: 'PUT', body: JSON.stringify(payload) });
+          document.getElementById('estadoMenu').textContent = 'Producto actualizado: ' + payload.nombre;
+        } else {
+          await api('/api/productos', { method: 'POST', body: JSON.stringify(payload) });
+          document.getElementById('estadoMenu').textContent = 'Producto añadido: ' + payload.nombre;
+        }
+        await cargarProductos();
+        reiniciarFormulario();
+      } catch (err) {
+        document.getElementById('estadoMenu').textContent = err.message;
+      }
+    });
+
+    async function eliminarProducto(p) {
+      if (!confirm('¿Eliminar "' + p.nombre + '"?')) return;
+      try {
+        await api('/api/productos/' + p.id, { method: 'DELETE' });
+        await cargarProductos();
+        if (editandoId === p.id) reiniciarFormulario();
+        document.getElementById('estadoMenu').textContent = 'Producto eliminado.';
+      } catch (err) {
+        document.getElementById('estadoMenu').textContent = err.message;
+      }
+    }
+
+    document.getElementById('btnGuardarContacto').addEventListener('click', async () => {
+      const payload = {
+        email: document.getElementById('campoCorreo').value.trim(),
+        whatsapp: document.getElementById('campoWhatsapp').value.trim(),
+        smtp: {
+          servidor: document.getElementById('smtpServidor').value.trim(),
+          puerto: Number(document.getElementById('smtpPuerto').value || 587),
+          usuario: document.getElementById('smtpUsuario').value.trim(),
+          clave: document.getElementById('smtpClave').value,
+          desde: document.getElementById('smtpDesde').value.trim()
+        }
+      };
+      try {
+        configPublica = await api('/api/config', { method: 'POST', body: JSON.stringify(payload) });
+        document.getElementById('avisoConfig').classList.toggle('oculto', configPublica.email_configurado);
+        rellenarContacto(configPublica);
+        document.getElementById('estadoMenu').textContent = 'Contacto y avisos guardados.';
+      } catch (err) {
+        document.getElementById('estadoMenu').textContent = err.message;
+      }
+    });
+
+    document.getElementById('btnCambiarClave').addEventListener('click', async () => {
+      const actual = document.getElementById('claveActual').value;
+      const nueva = document.getElementById('claveNueva').value;
+      try {
+        await api('/api/cambiar_clave', { method: 'POST', body: JSON.stringify({ actual, nueva }) });
+        document.getElementById('claveActual').value = '';
+        document.getElementById('claveNueva').value = '';
+        document.getElementById('estadoClave').textContent = '';
+        desactivarAdministrador();
+        alert('Contraseña cambiada. Vuelve a entrar con la nueva.');
+      } catch (err) {
+        document.getElementById('estadoClave').textContent = err.message;
+      }
+    });
+
+    // ---------- Pedidos del dueño ----------
+    async function cargarPedidos() {
+      try {
+        const { pedidos } = await api('/api/pedidos');
+        const lista = document.getElementById('listaPedidos');
+        lista.replaceChildren();
+        if (pedidos.length === 0) {
+          const vacio = document.createElement('li');
+          vacio.textContent = 'Todavía no hay pedidos.';
+          lista.appendChild(vacio);
+          return;
+        }
+        const nombresEstado = { pendiente: 'Pendiente', preparando: 'Preparando', entregado: 'Entregado', cancelado: 'Cancelado' };
+        pedidos.forEach(p => {
+          const li = document.createElement('li');
+
+          const fila = document.createElement('div');
+          fila.className = 'fila-pedido';
+          const titulo = document.createElement('strong');
+          titulo.textContent = p.numero + ' · ' + p.producto_nombre + ' · ' + precioTexto(p.precio);
+          const estado = document.createElement('select');
+          estado.setAttribute('aria-label', 'Estado del pedido ' + p.numero);
+          Object.keys(nombresEstado).forEach(clave => {
+            const op = document.createElement('option');
+            op.value = clave;
+            op.textContent = nombresEstado[clave];
+            if (clave === p.estado) op.selected = true;
+            estado.appendChild(op);
+          });
+          estado.addEventListener('change', async () => {
+            try {
+              await api('/api/pedidos/' + p.id + '/estado', {
+                method: 'PUT', body: JSON.stringify({ estado: estado.value })
+              });
+              await cargarPedidos();
+            } catch (err) {
+              document.getElementById('estadoMenu').textContent = err.message;
+            }
+          });
+          fila.append(titulo, estado);
+
+          const dir = document.createElement('div');
+          dir.className = 'direccion';
+          dir.textContent = 'Dirección: ' + p.direccion + (p.telefono ? ' · Tel: ' + p.telefono : '');
+          const extra = document.createElement('div');
+          extra.className = 'fecha';
+          extra.textContent = p.fecha + ' · Aviso: ' +
+            (p.correo_enviado ? 'enviado (' + (p.aviso_metodo === 'smtp' ? 'SMTP' : 'FormSubmit') + ')' : 'no enviado') +
+            (p.nota ? ' · ' + p.nota : '');
+
+          const acciones = document.createElement('div');
+          acciones.className = 'acciones';
+          acciones.style.marginTop = '8px';
+          if (p.telefono) {
+            const wa = document.createElement('a');
+            wa.className = 'btn btn-whatsapp';
+            wa.target = '_blank';
+            wa.rel = 'noopener';
+            wa.href = waLink(p.telefono, 'Hola, le escribo de Tienda Santa Clara sobre su pedido ' + p.numero +
+              ' (' + p.producto_nombre + '). Estado: ' + nombresEstado[p.estado] + '.');
+            wa.textContent = 'WhatsApp al cliente';
+            acciones.appendChild(wa);
+          }
+          const borrar = document.createElement('button');
+          borrar.type = 'button';
+          borrar.className = 'btn btn-suave btn-peligro';
+          borrar.textContent = 'Eliminar';
+          borrar.addEventListener('click', async () => {
+            if (!confirm('¿Eliminar el pedido ' + p.numero + '?')) return;
+            await api('/api/pedidos/' + p.id, { method: 'DELETE' });
+            cargarPedidos();
+          });
+          acciones.appendChild(borrar);
+
+          li.append(fila, dir, extra, acciones);
+          lista.appendChild(li);
+        });
+      } catch (err) {
+        document.getElementById('estadoMenu').textContent = err.message;
+      }
+    }
+
+    document.getElementById('btnActualizarPedidos').addEventListener('click', cargarPedidos);
+
+    // ---------- Pedido del comprador ----------
+    const campoDireccion = document.getElementById('direccion');
+    const campoTelefono = document.getElementById('telefono');
+    campoDireccion.value = localStorage.getItem('tienda_direccion') || '';
+    campoTelefono.value = localStorage.getItem('tienda_telefono') || '';
+
+    function mostrarEstado(texto, tipo, enlaceMailto) {
+      const estado = document.getElementById('estado');
+      estado.className = 'estado' + (tipo ? ' ' + tipo : '');
+      estado.replaceChildren(document.createTextNode(texto));
+      if (enlaceMailto) {
+        const a = document.createElement('a');
+        a.href = enlaceMailto;
+        a.textContent = ' Abrir en mi programa de correo ↗';
+        estado.appendChild(a);
+      }
+    }
+
+    document.getElementById('formPedido').addEventListener('submit', async e => {
+      e.preventDefault();
+      const id = Number(document.getElementById('productoPedido').value);
+      const producto = productos.find(p => p.id === id);
+      const direccion = campoDireccion.value.trim();
+      const telefono = campoTelefono.value.trim();
+      const nota = document.getElementById('nota').value.trim();
+
+      if (!producto) { mostrarEstado('Elige un producto disponible.', 'error'); return; }
+      if (!direccion) {
+        mostrarEstado('Escribe tu dirección de entrega.', 'error');
+        campoDireccion.focus();
+        return;
+      }
+      if (telefono.replace(/\D/g, '').length < 6) {
+        mostrarEstado('Escribe un teléfono de contacto válido.', 'error');
+        campoTelefono.focus();
+        return;
+      }
+      localStorage.setItem('tienda_direccion', direccion);
+      localStorage.setItem('tienda_telefono', telefono);
+
+      const boton = document.getElementById('btnEnviar');
+      const acciones = document.getElementById('accionesPedido');
+      boton.disabled = true;
+      acciones.replaceChildren();
+      mostrarEstado('Enviando pedido...', '');
+
+      try {
+        const datos = await api('/api/pedidos', {
+          method: 'POST',
+          body: JSON.stringify({ producto_id: id, direccion, telefono, nota })
+        });
+        const mensaje = 'Pedido ' + datos.numero + ' - Tienda Santa Clara\n' +
+          'Producto: ' + producto.nombre + '\nPrecio: ' + precioTexto(producto.precio) + '\n' +
+          'Dirección: ' + direccion + '\nTeléfono: ' + telefono +
+          (nota ? '\nNota: ' + nota : '');
+
+        if (datos.correo_enviado) {
+          mostrarEstado('¡Pedido ' + datos.numero + ' registrado y enviado al dueño! Gracias.', 'ok');
+        } else {
+          const asunto = 'Pedido ' + datos.numero + ': ' + producto.nombre + ' - Tienda Santa Clara';
+          const mailto = datos.email
+            ? 'mailto:' + encodeURIComponent(datos.email) + '?subject=' + encodeURIComponent(asunto) +
+              '&body=' + encodeURIComponent(mensaje)
+            : '';
+          mostrarEstado(
+            'Pedido ' + datos.numero + ' registrado. No se pudo enviar el aviso automático; también puedes avisar por WhatsApp o correo:',
+            'error',
+            mailto
+          );
+        }
+        if (datos.whatsapp) {
+          const wa = document.createElement('a');
+          wa.className = 'btn btn-whatsapp';
+          wa.target = '_blank';
+          wa.rel = 'noopener';
+          wa.href = waLink(datos.whatsapp, mensaje);
+          wa.textContent = 'Avisar por WhatsApp';
+          acciones.appendChild(wa);
+        }
+        await cargarProductos();
+      } catch (err) {
+        mostrarEstado('No se pudo registrar el pedido: ' + err.message, 'error');
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    // ---------- Inicio ----------
+    async function iniciar() {
+      try {
+        const [prods, conf, ses] = await Promise.all([
+          api('/api/productos'), api('/api/config'), api('/api/sesion')
+        ]);
+        productos = prods.productos;
+        configPublica = conf;
+        renderizar();
+        document.getElementById('avisoConfig').classList.toggle('oculto', conf.email_configurado);
+        if (ses.autenticado) activarAdministrador(conf);
+      } catch (err) {
+        document.getElementById('estado').textContent = 'No se pudo conectar con el servidor: ' + err.message;
+      }
+    }
+    iniciar();
+  </script>
+</body>
+</html>
